@@ -10,6 +10,28 @@ const NAV = ['map', 'data', 'stats', 'profile'];
 let aiRes = null;
 let me = Store.cloud ? null : DB.get('session', null), map, layer, filter = 'ทั้งหมด', range = 'all', photo = null, pos = null, sev = null, regMode = false;
 
+/* ---------- ไอคอน (โทนสีน้ำเงิน / แอปมือถือ) ---------- */
+const IC = {
+  map: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>`,
+  data: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`,
+  stats: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+  profile: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  info: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+  mail: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
+  shield: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  gear: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  logout: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`
+};
+function decorateNav() {
+  $$('#nav button').forEach(b => {
+    const k = b.dataset.go;
+    if (!IC[k] || b.querySelector('svg')) return;
+    const label = b.textContent.trim();
+    b.innerHTML = `${IC[k]}<span>${esc(label)}</span>`;
+  });
+}
+decorateNav();
+
 /* ---------- ระบบสมาชิก (เก็บในเบราว์เซอร์ ไม่ปลอดภัยพอสำหรับใช้งานจริง) ---------- */
 async function sha(t) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
@@ -46,6 +68,7 @@ function go(name) {
   if (NAV.concat('report', 'scan').includes(name) && !me) name = 'login';
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + name));
   $('#nav').classList.toggle('on', NAV.includes(name));
+  decorateNav();
   $$('#nav button').forEach(b => b.classList.toggle('cur', b.dataset.go === name));
   ({ map: renderMap, data: renderList, stats: renderStats, profile: renderProfile, report: openReport, scan: openScan })[name]?.();
 }
@@ -438,15 +461,11 @@ function handleScan(r, img, at, jolt) {
       }
     }
     renderMap();
-  } else if (near && nd <= 15 && near.status !== STATUS[2]) {
-    near.clear = (near.clear || 0) + 1;
-    near.lastVote = now;
-    near.status = STATUS[2];
-    near.repairedAt = now;
-    msg = 'ไม่พบหลุม เปลี่ยนสถานะเป็น "ซ่อมแล้ว" ทันที';
-    Store.save(near);
-    renderMap();
-    if (document.querySelector('.screen.on')?.id === 's-data') renderList();
+  } else if (near && nd <= 15 && now - (near.lastVote || 0) > VOTE_GAP) {
+    near.clear = (near.clear || 0) + 1; near.lastVote = now;
+    if (near.clear >= 2) { near.status = STATUS[2]; near.repairedAt = now; msg = 'ไม่พบหลุมซ้ำ 2 รอบ เปลี่ยนสถานะเป็น "ซ่อมแล้ว"'; }
+    else msg = 'จุดที่เคยแจ้งไม่พบหลุม รอยืนยันอีก 1 รอบ';
+    Store.save(near); renderMap();
   }
   scanMsg('กำลังสแกน...', `${msg} · ตรวจ ${frames} ภาพ พบใหม่ ${found} จุด · ${aiInfo}`);
 }
@@ -556,23 +575,392 @@ function stopNav() {
   if (!scanOn) { wl?.release?.().catch(() => {}); wl = null; setFollow(false); }
 }
 
-/* ---------- ข้อมูล / สถิติ / โปรไฟล์ ---------- */
+/* ---------- ข้อมูล / สถิติ / โปรไฟล์ (โทนสีน้ำเงิน + ไอคอน) ---------- */
 function renderList() {
   const rows = items().filter(p => filter === 'ทั้งหมด' || p.status === filter);
-  $('#list').innerHTML = rows.length ? rows.map(p => `<div class="card">${p.photo ? `<img src="${esc(p.photo)}" alt="รูปหลุม">` : '<div class="ph"></div>'}
-    <div><span class="dot" style="background:${SEV[p.sev][1]}"></span>ระดับ${SEV[p.sev][0]}${p.auto ? ' · AI สแกน' : ''}<br>${szTxt(p) ? szTxt(p) + '<br>' : ''}${dgTxt(p) ? dgTxt(p) + (p.auto_repair ? ' · <b style="color:#c2002f">ส่งแจ้งซ่อมอัตโนมัติแล้ว</b>' : (p.needs_repair && p.status !== STATUS[2] ? ' · <b>ควรซ่อม</b>' : '')) + '<br>' : ''}${new Date(p.at).toLocaleString('th-TH')}<br>${esc(p.note || '-')}<br>
-    <select data-id="${p.id}" aria-label="สถานะ">${STATUS.map(s => `<option${s === p.status ? ' selected' : ''}>${s}</option>`).join('')}</select></div></div>`).join('')
+  const badgeStyle = st => {
+    if (st === STATUS[2]) return 'background:#dcfce7;color:#15803d;border-color:#86efac;';
+    if (st === STATUS[1]) return 'background:#dbeafe;color:#1d4ed8;border-color:#93c5fd;';
+    return 'background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;';
+  };
+  const dimFull = p => {
+    const w = p.width_cm ?? p.width ?? p.size ?? '-';
+    const l = p.length_cm ?? p.length ?? '-';
+    const d = p.depth_cm ?? '-';
+    const depthLabel = p.depth ? ` (${DEPTH[p.depth] || p.depth})` : '';
+    return `กว้าง ~${w} ซม. · ยาว ~${l} ซม. · ลึก ~${d} ซม.${depthLabel}`;
+  };
+
+  $('#list').innerHTML = rows.length
+    ? rows.map(p => {
+      const dtStr = new Date(p.at).toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const sevInfo = SEV[p.sev] || ['ไม่ระบุ', '#6b7280'];
+      const sevTextColor = p.sev === 'mid' ? '#b45309' : sevInfo[1];
+      return `
+        <div class="card ui-list-card" data-id="${esc(p.id)}">
+          ${p.photo ? `<img src="${esc(p.photo)}" alt="รูปหลุม" class="ui-thumb">` : '<div class="ph ui-thumb"></div>'}
+          <div class="ui-card-body">
+            <div class="ui-card-title">หลุมบนถนน</div>
+            <div class="ui-card-meta">ระดับ : <span class="dot" style="background:${sevInfo[1]}"></span><b style="color:${sevTextColor}">${esc(sevInfo[0])}</b></div>
+            <div class="ui-card-meta">วันที่ : ${esc(dtStr)}</div>
+            <div class="ui-card-dim">${esc(dimFull(p))}</div>
+            <div class="ui-card-foot">
+              <span class="ui-st-pill" style="${badgeStyle(p.status)}">${esc(p.status)}</span>
+              <select class="ui-st-select" data-id="${p.id}" aria-label="สถานะ">
+                ${STATUS.map(s => `<option${s === p.status ? ' selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <span class="ui-chev">&rsaquo;</span>
+        </div>
+      `;
+    }).join('')
     : '<p class="empty">ยังไม่มีรายการ</p>';
 }
+function hideStatTip() {
+  const tip = $('#stTip');
+  if (tip) {
+    tip.hidden = true;
+    tip.textContent = '';
+  }
+  $$('#chart .is-tip-active').forEach(el => el.classList.remove('is-tip-active'));
+}
+
+function showStatTip(targetEl, text, clientX, clientY) {
+  const chartBox = $('#chart');
+  const tip = $('#stTip');
+  if (!chartBox || !tip || !text) return;
+
+  $$('#chart .is-tip-active').forEach(el => el.classList.remove('is-tip-active'));
+  targetEl?.classList.add('is-tip-active');
+
+  tip.textContent = text;
+  tip.hidden = false;
+
+  const boxRect = chartBox.getBoundingClientRect();
+  const tgtRect = targetEl?.getBoundingClientRect();
+
+  let refX = typeof clientX === 'number' && clientX > 0 ? clientX : (tgtRect ? tgtRect.left + tgtRect.width / 2 : boxRect.left + boxRect.width / 2);
+  let refY = typeof clientY === 'number' && clientY > 0 ? clientY : (tgtRect ? tgtRect.top : boxRect.top + 40);
+
+  let left = refX - boxRect.left + chartBox.scrollLeft;
+  let top = refY - boxRect.top + chartBox.scrollTop - 10;
+
+  const pad = 12;
+  const tipW = tip.offsetWidth || 180;
+  const tipH = tip.offsetHeight || 36;
+
+  left = Math.max(pad + tipW / 2, Math.min(chartBox.clientWidth - pad - tipW / 2, left));
+  if (top - tipH < 6) {
+    top = (tgtRect ? tgtRect.bottom - boxRect.top + chartBox.scrollTop : 24) + tipH + 10;
+  }
+
+  tip.style.left = `${left}px`;
+  tip.style.top = `${top}px`;
+}
+
 function renderStats() {
-  const lim = range === 'all' ? 0 : Date.now() - range * 864e5, rows = items().filter(p => p.at >= lim), n = rows.length;
-  const bar = (label, c, col) => `<div class="bar"><b>${label}</b><div style="width:${n ? c / n * 60 : 0}%${col ? ';background:' + col : ''}"></div>${c}</div>`;
-  $('#chart').innerHTML = `<div>แจ้งทั้งหมด ${n} รายการ</div>` + Object.entries(SEV).map(([k, v]) => bar(v[0], rows.filter(p => p.sev === k).length, v[1])).join('')
-    + '<div>ตามสถานะ</div>' + STATUS.map(s => bar(s, rows.filter(p => p.status === s).length)).join('');
+  const lim = range === 'all' ? 0 : Date.now() - Number(range) * 864e5;
+  const rows = items().filter(p => p.at >= lim);
+  const total = rows.length;
+
+  const segments = [
+    { key: 'high', label: 'รุนแรง', count: rows.filter(p => p.sev === 'high').length, color: '#ef4444' },
+    { key: 'mid', label: 'ปานกลาง', count: rows.filter(p => p.sev === 'mid').length, color: '#f59e0b' },
+    { key: 'low', label: 'เล็ก', count: rows.filter(p => p.sev === 'low').length, color: '#10b981' }
+  ];
+
+  const R = 52;
+  const C = 2 * Math.PI * R;
+  let offsetAcc = 0;
+
+  const circlesSvg = total > 0
+    ? segments.map(seg => {
+        const len = (seg.count / total) * C;
+        const pct = Math.round((seg.count / total) * 100);
+        const tipText = `ระดับ${seg.label}: ${seg.count} จุด (${pct}% ของทั้งหมด ${total} จุด)`;
+        const el = `<circle class="st-seg-arc" data-tip="${esc(tipText)}" cx="66" cy="66" r="${R}" fill="none" stroke="${seg.color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offsetAcc).toFixed(2)}" />`;
+        offsetAcc += len;
+        return el;
+      }).join('')
+    : `<circle class="st-seg-arc" data-tip="ยังไม่มีข้อมูลหลุมในช่วงเวลานี้ (ทั้งหมด 0 จุด)" cx="66" cy="66" r="${R}" fill="none" stroke="#e5e7eb" stroke-width="18" />`;
+
+  const legendHtml = segments.map(seg => {
+    const pct = total > 0 ? Math.round((seg.count / total) * 100) : 0;
+    const tipText = `คำอธิบาย: หลุมระดับ${seg.label} มี ${seg.count} จุด (${pct}%)`;
+    return `
+      <div class="st-leg-row st-tip-target" tabindex="0" role="button" data-tip="${esc(tipText)}">
+        <span class="st-leg-left">
+          <span class="st-dot" style="background:${seg.color}"></span>
+          <span class="st-leg-label">${seg.label}</span>
+        </span>
+        <b class="st-leg-val">${seg.count}</b>
+      </div>
+    `;
+  }).join('');
+
+  const dayMap = new Map();
+  rows.forEach(p => {
+    const dt = new Date(p.at);
+    const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    const label = `${dt.getDate()}/${dt.getMonth() + 1}`;
+    const cur = dayMap.get(key) || { key, label, count: 0 };
+    cur.count += 1;
+    dayMap.set(key, cur);
+  });
+
+  const days = [...dayMap.values()].sort((a, b) => a.key.localeCompare(b.key)).slice(-7);
+  const maxBarVal = Math.max(15, ...days.map(d => d.count));
+  const yTicks = [Math.round(maxBarVal), Math.round(maxBarVal * 2 / 3), Math.round(maxBarVal / 3), 0];
+
+  const barsHtml = days.length
+    ? days.map(d => {
+        const pct = Math.max(4, Math.min(100, (d.count / maxBarVal) * 100));
+        const tipText = `วันที่ ${d.label}: พบหลุม ${d.count} จุด`;
+        return `
+          <div class="st-vbar-col st-tip-target" tabindex="0" role="button" data-tip="${esc(tipText)}">
+            <div class="st-vbar-track">
+              <div class="st-vbar-fill" style="height:${pct}%"></div>
+            </div>
+            <span class="st-vbar-date">${d.label}</span>
+          </div>
+        `;
+      }).join('')
+    : `<div class="st-empty-chart st-tip-target" tabindex="0" data-tip="กราฟแท่งรายวัน: ยังไม่มีข้อมูลในช่วงเวลานี้">ยังไม่มีข้อมูลในช่วงเวลานี้</div>`;
+
+  $('#chart').innerHTML = `
+    <div id="stTip" class="st-tooltip" role="tooltip" hidden></div>
+
+    <div class="st-donut-card">
+      <div class="st-donut-wrap st-tip-target" tabindex="0" role="button" data-tip="กราฟวงแหวนแสดงสัดส่วนความรุนแรงทั้งหมด ${total} จุด">
+        <svg viewBox="0 0 132 132" class="st-donut-svg" aria-label="สัดส่วนความรุนแรง">
+          <g transform="rotate(-90 66 66)">${circlesSvg}</g>
+        </svg>
+        <div class="st-donut-center st-tip-target" tabindex="0" role="button" data-tip="จำนวนหลุมทั้งหมดในช่วงเวลาที่เลือก: ${total} จุด">
+          <div class="st-center-sub">ทั้งหมด</div>
+          <div class="st-center-num">${total}</div>
+          <div class="st-center-sub">จุด</div>
+        </div>
+      </div>
+      <div class="st-legend">${legendHtml}</div>
+    </div>
+
+    <div class="st-section-title st-tip-target" tabindex="0" data-tip="กราฟแท่งแสดงจำนวนหลุมที่ตรวจพบแยกตามวันที่">กราฟสถิติ</div>
+    <div class="st-bar-card">
+      <div class="st-y-axis st-tip-target" tabindex="0" data-tip="แกนตั้งแสดงจำนวนจุดหลุม (สูงสุด ${maxBarVal} จุด)">
+        ${yTicks.map(v => `<span>${v}</span>`).join('')}
+      </div>
+      <div class="st-plot-area">
+        <div class="st-grid-lines">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="st-bars-row">${barsHtml}</div>
+      </div>
+    </div>
+  `;
+
+  const chartBox = $('#chart');
+  if (!chartBox.dataset.tipBound) {
+    chartBox.dataset.tipBound = '1';
+
+    chartBox.addEventListener('mouseover', e => {
+      const arc = e.target.closest('.st-seg-arc');
+      if (arc) return showStatTip(arc, arc.dataset.tip, e.clientX, e.clientY);
+      const tgt = e.target.closest('.st-tip-target');
+      if (tgt) showStatTip(tgt, tgt.dataset.tip, e.clientX, e.clientY);
+    });
+
+    chartBox.addEventListener('mousemove', e => {
+      const tip = $('#stTip');
+      if (!tip || tip.hidden) return;
+      const arc = e.target.closest('.st-seg-arc');
+      const tgt = arc || e.target.closest('.st-tip-target');
+      if (tgt) showStatTip(tgt, tgt.dataset.tip, e.clientX, e.clientY);
+    });
+
+    chartBox.addEventListener('mouseleave', () => hideStatTip());
+
+    chartBox.addEventListener('click', e => {
+      const arc = e.target.closest('.st-seg-arc');
+      if (arc) {
+        e.stopPropagation();
+        return showStatTip(arc, arc.dataset.tip, e.clientX, e.clientY);
+      }
+      const tgt = e.target.closest('.st-tip-target');
+      if (tgt) {
+        e.stopPropagation();
+        showStatTip(tgt, tgt.dataset.tip, e.clientX, e.clientY);
+      } else {
+        hideStatTip();
+      }
+    });
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#chart')) hideStatTip();
+    });
+  }
 }
 function renderProfile() {
   const u = DB.get('users', []).find(x => x.email === me);
-  $('#pName').textContent = Store.cloud ? Store.name() : (u?.name || ''); $('#pMail').textContent = me || '';
+  const nameTxt = Store.cloud ? Store.name() : (u?.name || 'ผู้ใช้งาน');
+  const mailTxt = me || '';
+  const initial = ((nameTxt || mailTxt || 'U').trim()[0] || 'U').toUpperCase();
+  const host = $('#s-profile');
+  if (!host) return;
+  host.innerHTML = `
+    <div class="pf-wrap">
+      <div class="pf-hero">
+        <div class="pf-avatar">${esc(initial)}</div>
+        <div class="pf-name" id="pName">${esc(nameTxt)}</div>
+        <div class="pf-mail" id="pMail">${esc(mailTxt)}</div>
+      </div>
+      <div class="pf-body">
+        <button type="button" id="logout" class="pf-logout-btn">${IC.logout}<span>ออกจากระบบ</span></button>
+        <div class="pf-menu">
+          <div class="pf-item">
+            <span class="pf-item-l">${IC.info}<span>เกี่ยวกับแอป</span></span>
+            <small>ระบบตรวจจับหลุมบนถนน</small>
+          </div>
+          <div class="pf-item">
+            <span class="pf-item-l">${IC.mail}<span>ติดต่อเรา</span></span>
+            <small>แจ้งข้อมูลและปัญหา</small>
+          </div>
+          <div class="pf-item">
+            <span class="pf-item-l">${IC.shield}<span>นโยบายความเป็นส่วนตัว</span></span>
+            <small>ประมวลผลในเครื่อง</small>
+          </div>
+          <div class="pf-item">
+            <span class="pf-item-l">${IC.gear}<span>ตั้งค่า</span></span>
+            <small>เสียงเตือนและการนำทาง</small>
+          </div>
+        </div>
+        <div class="pf-banner">
+          <div class="pf-banner-title">RoadSafe AI</div>
+          <div class="pf-banner-sub">ถนนปลอดภัย เริ่มได้จากเรา</div>
+        </div>
+      </div>
+    </div>
+  `;
+  $('#logout').onclick = async () => {
+    stopNav();
+    await Store.signOut();
+    me = null;
+    localStorage.removeItem('session');
+    go('start');
+  };
+}
+
+/* ---------- หน้าต่างรายละเอียดหลุมเมื่อกดที่การ์ด ---------- */
+function ensurePotholeModal() {
+  if ($('#potholeModal')) return $('#potholeModal');
+  const el = document.createElement('div');
+  el.id = 'potholeModal';
+  el.className = 'ph-modal';
+  el.hidden = true;
+  el.innerHTML = `
+    <div class="ph-backdrop" data-close-modal="1"></div>
+    <div class="ph-sheet" role="dialog" aria-modal="true" aria-labelledby="phModalTitle">
+      <div class="ph-sheet-head">
+        <div id="phModalTitle" class="ph-sheet-title">รายละเอียดหลุมบนถนน</div>
+        <button type="button" class="ph-close-btn" data-close-modal="1" aria-label="ปิด">&times;</button>
+      </div>
+      <div id="phModalBody" class="ph-sheet-body"></div>
+      <div class="ph-sheet-foot">
+        <button type="button" id="phGoMapBtn" class="go ph-map-btn">ดูบนแผนที่</button>
+        <button type="button" class="ghost ph-done-btn" data-close-modal="1">ปิด</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(el);
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-close-modal]')) closePotholeModal();
+  });
+  return el;
+}
+
+function closePotholeModal() {
+  const m = $('#potholeModal');
+  if (!m) return;
+  m.hidden = true;
+  delete m.dataset.potholeId;
+}
+
+function openPotholeModal(id) {
+  const p = items().find(x => String(x.id) === String(id));
+  if (!p) return;
+
+  const modal = ensurePotholeModal();
+  modal.dataset.potholeId = String(p.id);
+
+  const sevInfo = SEV[p.sev] || ['ไม่ระบุ', '#6b7280'];
+  const sevTextColor = p.sev === 'mid' ? '#b45309' : sevInfo[1];
+  const dtStr = p.at
+    ? new Date(p.at).toLocaleString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : '-';
+
+  const w = p.width_cm ?? p.width ?? p.size ?? '-';
+  const l = p.length_cm ?? p.length ?? '-';
+  const d = p.depth_cm ?? '-';
+  const depthText = p.depth ? (DEPTH[p.depth] || p.depth) : '-';
+  const latStr = typeof p.lat === 'number' ? p.lat.toFixed(6) : '-';
+  const lngStr = typeof p.lng === 'number' ? p.lng.toFixed(6) : '-';
+  const dangerHtml = dgTxt(p);
+
+  $('#phModalBody').innerHTML = `
+    ${p.photo
+      ? `<img src="${esc(p.photo)}" alt="รูปหลุมบนถนน" class="ph-detail-img">`
+      : '<div class="ph-detail-noimg">ไม่มีรูปภาพ</div>'}
+
+    <div class="ph-detail-grid">
+      <div class="ph-detail-row">
+        <span>ระดับความรุนแรง</span>
+        <b><span class="dot" style="background:${sevInfo[1]}"></span><span style="color:${sevTextColor}">${esc(sevInfo[0])}</span></b>
+      </div>
+      <div class="ph-detail-row">
+        <span>สถานะ</span>
+        <b>${esc(p.status || STATUS[0])}</b>
+      </div>
+      <div class="ph-detail-row">
+        <span>วันที่ตรวจพบ</span>
+        <b>${esc(dtStr)}</b>
+      </div>
+      <div class="ph-detail-row">
+        <span>ขนาด (กว้าง × ยาว × ลึก)</span>
+        <b>กว้าง ~${esc(w)} ซม. · ยาว ~${esc(l)} ซม. · ลึก ~${esc(d)} ซม.</b>
+      </div>
+      <div class="ph-detail-row">
+        <span>ระดับความลึก</span>
+        <b>${esc(depthText)}</b>
+      </div>
+      ${dangerHtml ? `
+        <div class="ph-detail-row">
+          <span>การประเมินอันตราย</span>
+          <span>${dangerHtml}</span>
+        </div>
+      ` : ''}
+      <div class="ph-detail-row">
+        <span>พิกัด GPS</span>
+        <b>${esc(latStr)}, ${esc(lngStr)}</b>
+      </div>
+      <div class="ph-detail-note">
+        <div>หมายเหตุ</div>
+        <p>${esc(p.note || 'ไม่มีหมายเหตุเพิ่มเติม')}</p>
+      </div>
+    </div>
+  `;
+
+  $('#phGoMapBtn').onclick = () => {
+    closePotholeModal();
+    go('map');
+    setTimeout(() => {
+      if (map && typeof p.lat === 'number' && typeof p.lng === 'number') {
+        map.setView([p.lat, p.lng], 17, { animate: true });
+        setDest(p.lat, p.lng, `หลุมระดับ${sevInfo[0]}`);
+      }
+    }, 140);
+  };
+
+  modal.hidden = false;
 }
 
 /* ---------- ผูกเหตุการณ์ ---------- */
@@ -582,6 +970,14 @@ document.addEventListener('click', e => {
   const r = e.target.closest('#rChips button'); if (r) { range = r.dataset.r; $$('#rChips button').forEach(b => b.classList.toggle('on', b === r)); renderStats(); }
   const s = e.target.closest('#sevPick button'); if (s) pickSev(s.dataset.v);
   if (e.target.closest('.recenter')) setFollow(true);
+});
+$('#list').addEventListener('click', e => {
+  if (e.target.closest('select, option, button')) return;
+  const card = e.target.closest('.card[data-id], .ui-list-card');
+  if (!card) return;
+  const sel = card.querySelector('.ui-st-select[data-id], select[data-id]');
+  const pid = card.dataset.id || sel?.dataset.id;
+  if (pid != null) openPotholeModal(pid);
 });
 $('#list').addEventListener('change', e => {
   const all = items(), p = all.find(x => x.id == e.target.dataset.id);
