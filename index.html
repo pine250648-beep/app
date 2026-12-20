@@ -8,189 +8,15 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<style>
-html, body, #app {
-  margin: 0 !important;
-  padding: 0 !important;
-  width: 100%;
-  min-height: 100dvh;
-  overflow-x: hidden;
-  background: #f4f6fa;
-}
-
-/* สำคัญ: ซ่อนทุกหน้า (.screen) ที่ไม่ได้ถูกเปิดใช้งาน (.on หรือ .active) เพื่อไม่ให้โผล่ไปทุกหน้า */
-.screen:not(.on):not(.active) {
-  display: none !important;
-}
-
-/* หน้าเปิดโลโก้ (#s-start) เอาตัวหนังสือออก และวางโลโก้ไว้ตรงกลาง */
-#s-start.screen.on,
-#s-start.screen.active {
-  position: relative;
-  min-height: 100dvh;
-  height: auto !important;
-  margin: 0 !important;
-  padding: 24px 16px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: linear-gradient(160deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%) !important;
-  color: #ffffff !important;
-}
-
-#s-start .center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  animation: fadeUp 0.4s ease-out;
-}
-
-#s-start .logo {
-  width: 96px;
-  height: 96px;
-  border-radius: 24px;
-  flex-shrink: 0;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
-}
-
-/* หน้าล็อกอิน (#s-login) มีแถบสีน้ำเงินด้านบน โลโก้อยู่ข้างบนตรงกลาง และการ์ดขยับขึ้นมาทับเล็กน้อย */
-#s-login.screen.on,
-#s-login.screen.active {
-  position: relative;
-  min-height: 100dvh;
-  height: auto !important;
-  margin: 0 !important;
-  padding: 0 16px 28px !important;
-  display: flex !important;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  background: #f4f6fa !important;
-}
-
-#s-login.screen::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 165px;
-  background: linear-gradient(160deg, #1e3a8a 0%, #2563eb 65%, #3b82f6 100%);
-  border-bottom-left-radius: 28px;
-  border-bottom-right-radius: 28px;
-  z-index: 0;
-}
-
-.login-top-logo {
-  position: relative;
-  z-index: 1;
-  width: 64px;
-  height: 64px;
-  margin-top: 24px;
-  border-radius: 18px;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
-  flex-shrink: 0;
-}
-
-#s-login .form {
-  position: relative;
-  z-index: 1;
-  width: 100% !important;
-  max-width: 390px !important;
-  margin: 18px auto 0 !important;
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 22px !important;
-  padding: 24px 20px !important;
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.1) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 12px !important;
-}
-
-.login-head {
-  text-align: center;
-  margin-bottom: 4px;
-}
-
-.login-head b {
-  display: block;
-  font-size: 20px;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.login-head span {
-  display: block;
-  font-size: 13px;
-  color: #64748b;
-  margin-top: 2px;
-}
-
-/* ช่องรหัสผ่าน + ปุ่มเปิดตาให้อยู่บรรทัดเดียวกัน */
-#s-login .pwbox {
-  position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  width: 100% !important;
-}
-
-#s-login .pwbox input {
-  width: 100% !important;
-  padding-right: 44px !important;
-}
-
-#s-login .pwbox .eye {
-  position: absolute !important;
-  right: 10px !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  width: 32px !important;
-  height: 32px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: transparent !important;
-  border: none !important;
-  color: #64748b !important;
-  z-index: 2;
-}
-
-#s-login .pwbox .eye svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-#s-login .pwbox .eye .off,
-#s-login .pwbox.show .eye .on {
-  display: none;
-}
-
-#s-login .pwbox.show .eye .off {
-  display: block;
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-</style>
+<link rel="stylesheet" href="intro.css">
 </head>
 <body>
-<!-- โลโก้ (ใช้ซ้ำด้วย <use href="#logo">) -->
-<svg class="sprite" aria-hidden="true">
+<!-- โลโก้และไอคอน SVG (ใช้ซ้ำด้วย <use>) -->
+<svg class="sprite" aria-hidden="true" style="display:none">
   <defs>
     <linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2563eb"/>
-      <stop offset="1" stop-color="#1e3a8a"/>
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1e40af"/>
     </linearGradient>
   </defs>
   <symbol id="logo" viewBox="0 0 120 120">
@@ -200,154 +26,199 @@ html, body, #app {
     <ellipse cx="60" cy="90" rx="19" ry="8.5" fill="#0b1220" stroke="#fbbf24" stroke-width="3"/>
     <path d="M10 10h16M10 10v16M110 10H94M110 10v16" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55"/>
   </symbol>
+  <symbol id="ic-map" viewBox="0 0 24 24">
+    <path d="M9 4l6 2 6-2v16l-6 2-6-2-6 2V4l6 2z"/>
+    <path d="M9 4v16M15 6v16"/>
+  </symbol>
+  <symbol id="ic-list" viewBox="0 0 24 24">
+    <path d="M8 6h13M8 12h13M8 18h13"/>
+    <circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/>
+    <circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+    <circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="ic-stats" viewBox="0 0 24 24">
+    <path d="M6 20v-6M12 20V4M18 20v-10"/>
+  </symbol>
+  <symbol id="ic-user" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/>
+  </symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 10v6M12 7h.01"/>
+  </symbol>
+  <symbol id="ic-mail" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="14" rx="2"/>
+    <path d="M3 7l9 6 9-6"/>
+  </symbol>
+  <symbol id="ic-lock" viewBox="0 0 24 24">
+    <rect x="5" y="11" width="14" height="9" rx="2"/>
+    <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+  </symbol>
 </svg>
 
 <div id="app">
-
-<section class="screen" id="s-start">
-  <div class="center">
-    <svg class="logo" role="img" aria-label="โลโก้"><use href="#logo"/></svg>
-    <button data-go="login" id="autoGo" hidden aria-hidden="true" tabindex="-1"></button>
-  </div>
-</section>
-
-<script>
-// โชว์โลโก้ แล้วไปหน้าล็อกอินอัตโนมัติ
-setTimeout(function(){
-  var s=document.getElementById('s-start');
-  if(s && getComputedStyle(s).display!=='none') document.getElementById('autoGo').click();
-},1800);
-</script>
-
-<section class="screen" id="s-login">
-  <svg class="login-top-logo" role="img" aria-label="โลโก้"><use href="#logo"/></svg>
-  <div class="form">
-    <div class="login-head">
-      <b>ตรวจจับหลุมบนถนน</b>
-      <span>ระบบสำรวจและแจ้งเตือนจุดเสี่ยงอัจฉริยะ</span>
+  <section class="screen on" id="s-start">
+    <div class="center">
+      <svg class="logo" role="img" aria-label="โลโก้"><use href="#logo"/></svg>
+      <button data-go="login" id="autoGo" hidden aria-hidden="true" tabindex="-1"></button>
     </div>
-    <div class="tabs">
-      <button id="tLogin" class="on">เข้าสู่ระบบ</button>
-      <button id="tReg">สมัครสมาชิก</button>
-    </div>
-    <input id="name" placeholder="ชื่อ-นามสกุล" aria-label="ชื่อ" hidden>
-    <input id="email" type="email" placeholder="อีเมล" aria-label="อีเมล" autocomplete="email">
-    <div class="pwbox" id="pwBox">
-      <input id="pw" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)" aria-label="รหัสผ่าน" autocomplete="current-password">
-      <button type="button" class="eye" id="eye" aria-label="แสดงรหัสผ่าน" aria-pressed="false">
-        <svg class="on" viewBox="0 0 24 24"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
-        <svg class="off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19C5.5 19 1.5 12 1.5 12a18.5 18.5 0 0 1 4.6-5.4M9.9 5.2A9.7 9.7 0 0 1 12 5c6.5 0 10.5 7 10.5 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M2 2l20 20"/></svg>
-      </button>
-    </div>
-    <button class="go" id="goAuth">เข้าสู่ระบบ</button>
-    <p id="err" class="err" role="alert"></p>
-  </div>
-</section>
+  </section>
 
-<section class="screen" id="s-map">
-  <div class="top">
-    <form class="srow" id="sform" autocomplete="off">
-      <input id="q" type="search" enterkeyhint="search" placeholder="ค้นหาสถานที่หรือเส้นทาง" aria-label="ค้นหาสถานที่">
-      <button id="qGo" class="go" type="submit">ค้นหา</button>
-    </form>
-    <div id="qRes" class="qres" hidden></div>
-    <div class="legend">
-      <span><i style="background:#ef4444"></i>รุนแรง (เตือน)</span>
-      <span><i style="background:#f59e0b"></i>ปานกลาง</span>
-      <span><i style="background:#10b981"></i>น้อย</span>
+  <script>
+  // โชว์โลโก้ แล้วเด้งไปหน้าเข้าสู่ระบบอัตโนมัติ
+  window.__splashDone = false;
+  setTimeout(function () {
+    window.__splashDone = true;
+    if (typeof go === 'function' && !window.__authReady) {
+      go('login');
+    } else {
+      var b = document.getElementById('autoGo');
+      if (b) b.click();
+    }
+  }, 1800);
+  </script>
+
+  <section class="screen" id="s-login">
+    <div class="form">
+      <div class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>ตรวจจับหลุมบนถนน</b></div>
+      <div class="tabs"><button id="tLogin" class="on">เข้าสู่ระบบ</button><button id="tReg">สมัครสมาชิก</button></div>
+      <input id="name" placeholder="ชื่อ-นามสกุล" aria-label="ชื่อ" hidden>
+      <input id="email" type="email" placeholder="อีเมล" aria-label="อีเมล" autocomplete="email">
+      <div class="pwbox" id="pwBox">
+        <input id="pw" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)" aria-label="รหัสผ่าน" autocomplete="current-password">
+        <button type="button" class="eye" id="eye" aria-label="แสดงรหัสผ่าน" aria-pressed="false">
+          <svg class="on" viewBox="0 0 24 24"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19C5.5 19 1.5 12 1.5 12a18.5 18.5 0 0 1 4.6-5.4M9.9 5.2A9.7 9.7 0 0 1 12 5c6.5 0 10.5 7 10.5 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M2 2l20 20"/></svg>
+        </button>
+      </div>
+      <button class="go" id="goAuth">เข้าสู่ระบบ</button>
+      <p id="err" class="err" role="alert"></p>
+      <button type="button" class="link-sm" id="forgotPw">ลืมรหัสผ่าน / เปลี่ยนรหัสผ่าน</button>
+      <div class="reset-box" id="resetBox" hidden>
+        <input id="resetPw" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)" autocomplete="new-password">
+        <button type="button" class="go sm" id="doResetPw">ตั้งรหัสผ่านใหม่</button>
+        <p id="resetMsg" class="note"></p>
+      </div>
     </div>
-  </div>
-  <div class="navbar" id="navBar" hidden>
-    <div class="navtxt"><div id="navMain"></div><div id="navSub"></div></div>
-    <button id="navVoice">เสียง: เปิด</button>
-    <button id="navStop">หยุด</button>
-  </div>
-  <div id="map"></div>
-  <button class="fab fab2" data-go="scan" aria-label="สแกนขณะขับขี่">สแกน</button>
-  <button class="fab" data-go="report" aria-label="แจ้งหลุมใหม่">+</button>
-  <button class="recenter" hidden>ตามตำแหน่งฉัน</button>
-</section>
+  </section>
 
-<section class="screen" id="s-data">
-  <h2>ข้อมูลหลุมบนถนน</h2>
-  <div class="chips" id="fChips">
-    <button class="on">ทั้งหมด</button>
-    <button>รอตรวจสอบ</button>
-    <button>กำลังซ่อม</button>
-    <button>ซ่อมแล้ว</button>
-  </div>
-  <div class="list" id="list"></div>
-</section>
-
-<section class="screen" id="s-report">
-  <h2>แจ้งหลุมใหม่</h2>
-  <div class="list rep">
-    <video id="cam" playsinline muted autoplay></video>
-    <p id="camMsg" class="note"></p>
-    <button class="go" id="shoot">ถ่ายรูป</button>
-    <img id="prev" alt="รูปหลุมที่ถ่าย" hidden>
-    <button class="ghost" id="retake" hidden>ถ่ายใหม่</button>
-    <label class="alt">หรือเลือกรูปจากเครื่อง<input id="file" type="file" accept="image/*" hidden></label>
-    <p id="gps" class="note">กำลังหาตำแหน่ง...</p>
-    <div class="sev" id="sevPick" role="radiogroup" aria-label="ระดับความรุนแรง">
-      <button data-v="high">รุนแรง</button>
-      <button data-v="mid">ปานกลาง</button>
-      <button data-v="low">น้อย</button>
+  <section class="screen" id="s-map">
+    <div class="top">
+      <form class="srow" id="sform" autocomplete="off">
+        <input id="q" type="search" enterkeyhint="search" placeholder="ค้นหาสถานที่" aria-label="ค้นหาสถานที่">
+        <button id="qGo" class="go" type="submit">ค้นหา</button>
+      </form>
+      <div id="qRes" class="qres" hidden></div>
+      <div class="legend">
+        <span><i style="background:#ff2d55"></i>รุนแรง</span>
+        <span><i style="background:#ffc400"></i>ปานกลาง</span>
+        <span><i style="background:#34c759"></i>น้อย</span>
+        <label style="margin-left:auto;display:flex;align-items:center;gap:4px">
+          <input type="checkbox" id="showFixed" style="width:auto;padding:0">แสดงที่ซ่อมแล้ว
+        </label>
+      </div>
     </div>
-    <p id="aiMsg" class="note">เกณฑ์เตือน: ลึก &gt; 5 ซม. หรือขนาดใหญ่เสี่ยงอันตราย</p>
-    <input id="note" placeholder="รายละเอียดเพิ่มเติม เช่น ขนาด กว้าง×ยาว×ลึก (ซม.)" aria-label="รายละเอียด">
-    <button class="go" id="submit">ส่งรายงาน</button>
-    <button class="ghost" data-go="map">ยกเลิก</button>
-  </div>
-</section>
-
-<section class="screen" id="s-scan">
-  <div class="scanmap" id="scanMapHost">
-    <video id="scanCam" playsinline muted autoplay></video>
+    <div class="navbar" id="navBar" hidden>
+      <div class="navtxt"><div id="navMain"></div><div id="navSub"></div></div>
+      <button id="navVoice">เสียง: เปิด</button><button id="navStop">หยุด</button>
+    </div>
+    <div id="map"></div>
+    <button class="fab fab2" data-go="scan" aria-label="สแกนขณะขับขี่">สแกน</button>
+    <button class="fab" data-go="report" aria-label="แจ้งหลุมใหม่">+</button>
     <button class="recenter" hidden>ตามตำแหน่งฉัน</button>
-  </div>
-  <div class="hud">
-    <div id="navScan" class="navscan"></div>
-    <div id="scanMsg">พร้อมสแกน</div>
-    <div id="scanStat"></div>
-  </div>
-  <div class="scanbar">
-    <button class="go" id="scanBtn">เริ่มสแกน</button>
-    <button class="ghost" id="scanVoice">เสียง: เปิด</button>
-    <button class="ghost" data-go="map">กลับ</button>
-  </div>
-</section>
+  </section>
 
-<section class="screen" id="s-stats">
-  <h2>สถิติการแจ้งเตือน</h2>
-  <div class="chips" id="rChips">
-    <button data-r="7">7วัน</button>
-    <button data-r="30">30วัน</button>
-    <button data-r="all" class="on">ทั้งหมด</button>
-  </div>
-  <div class="chart" id="chart"></div>
-</section>
+  <section class="screen" id="s-data">
+    <h2>ข้อมูลหลุมบนถนน</h2>
+    <div class="chips" id="fChips">
+      <button class="on">ทั้งหมด</button><button>รอตรวจสอบ</button><button>กำลังซ่อม</button><button>ซ่อมแล้ว</button>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
 
-<section class="screen" id="s-profile">
-  <div class="pro">
-    <div class="av">☺</div>
-    <div id="pName"></div>
-    <div id="pMail"></div>
-  </div>
-  <div class="menu">
-    <button class="out" id="logout">ออกจากระบบ</button>
-    <details><summary>เกี่ยวกับแอป</summary><p>ระบบตรวจจับ ประเมินขนาด และแจ้งเตือนหลุมบนถนน (เวอร์ชันทดลองใช้งาน)</p></details>
-    <details><summary>ติดต่อเรา</summary><p>ทีมพัฒนาโปรเจกต์ระบบตรวจจับหลุมบนถนน</p></details>
-    <details><summary>นโยบายความเป็นส่วนตัว</summary><p>ข้อมูลตำแหน่งและรายงานหลุมเชื่อมต่อกับระบบฐานข้อมูลของโปรเจกต์เพื่อการวิเคราะห์และซ่อมบำรุง</p></details>
-  </div>
-</section>
+  <section class="screen" id="s-report">
+    <h2 id="repTitle">แจ้งหลุมใหม่</h2>
+    <div class="list rep">
+      <div class="tabs" id="repMode">
+        <button type="button" class="on" data-mode="new">แจ้งหลุมใหม่</button>
+        <button type="button" data-mode="repair">แจ้งซ่อมแล้ว</button>
+      </div>
+      <select id="repairTarget" hidden aria-label="เลือกหลุมที่ซ่อมแล้ว"></select>
+      <video id="cam" playsinline muted autoplay></video>
+      <p id="camMsg" class="note"></p>
+      <button class="go" id="shoot">ถ่ายรูป</button>
+      <img id="prev" alt="รูปหลุมที่ถ่าย" hidden>
+      <button class="ghost" id="retake" hidden>ถ่ายใหม่</button>
+      <label class="alt">หรือเลือกรูปจากเครื่อง<input id="file" type="file" accept="image/*" hidden></label>
+      <p id="gps" class="note">กำลังหาตำแหน่ง...</p>
+      <div id="newFields">
+        <div class="sev" id="sevPick" role="radiogroup" aria-label="ระดับความรุนแรง">
+          <button data-v="high">รุนแรง</button><button data-v="mid">ปานกลาง</button><button data-v="low">น้อย</button>
+        </div>
+        <p id="aiMsg" class="note"></p>
+      </div>
+      <input id="note" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)" aria-label="รายละเอียด">
+      <button class="go" id="submit">ส่งรายงาน</button>
+      <button class="ghost" data-go="map">ยกเลิก</button>
+    </div>
+  </section>
 
-<nav class="nav" id="nav">
-  <button data-go="map">แผนที่</button>
-  <button data-go="data">ข้อมูล</button>
-  <button data-go="stats">สถิติ</button>
-  <button class="me" data-go="profile" aria-label="โปรไฟล์">☺</button>
-</nav>
+  <section class="screen" id="s-scan">
+    <div class="scanmap" id="scanMapHost">
+      <video id="scanCam" playsinline muted autoplay></video>
+      <button class="recenter" hidden>ตามตำแหน่งฉัน</button>
+    </div>
+    <div class="hud"><div id="navScan" class="navscan"></div><div id="scanMsg">พร้อมสแกน</div><div id="scanStat"></div></div>
+    <div class="scanbar"><button class="go" id="scanBtn">เริ่มสแกน</button><button class="ghost" id="scanVoice">เสียง: เปิด</button><button class="ghost" data-go="map">กลับ</button></div>
+  </section>
+
+  <section class="screen" id="s-stats">
+    <h2>สถิติการแจ้งเตือน</h2>
+    <div class="chips" id="rChips">
+      <button data-r="7">7วัน</button><button data-r="30">30วัน</button><button data-r="all" class="on">ทั้งหมด</button>
+    </div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section class="screen" id="s-profile">
+    <div class="pro"><div class="av">☺</div><div id="pName"></div><div id="pMail"></div></div>
+    <div class="menu">
+      <details><summary>แก้ไขรหัสผ่าน</summary>
+        <div class="pwbox">
+          <input id="curPw" type="password" placeholder="รหัสผ่านเดิม" autocomplete="current-password">
+          <input id="newPw" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)" autocomplete="new-password">
+          <button class="go" id="savePw" type="button">บันทึก</button>
+          <p id="pwMsg" class="note"></p>
+        </div>
+      </details>
+      <button class="out" id="logout">ออกจากระบบ</button>
+      <details><summary><svg class="ico"><use href="#ic-info"/></svg>เกี่ยวกับแอป</summary><p>ระบบแจ้งและติดตามหลุมบนถนน (เวอร์ชันทดลอง)</p></details>
+      <details><summary><svg class="ico"><use href="#ic-mail"/></svg>ติดต่อเรา</summary><p>ยังไม่ได้ตั้งค่าช่องทางติดต่อ</p></details>
+      <details><summary><svg class="ico"><use href="#ic-lock"/></svg>นโยบายความเป็นส่วนตัว</summary><p>เวอร์ชันนี้เก็บข้อมูลไว้ในเบราว์เซอร์ของอุปกรณ์นี้เท่านั้น</p></details>
+    </div>
+  </section>
+
+  <nav class="nav" id="nav">
+    <button data-go="map"><svg><use href="#ic-map"/></svg><span>แผนที่</span></button>
+    <button data-go="data"><svg><use href="#ic-list"/></svg><span>ข้อมูล</span></button>
+    <button data-go="stats"><svg><use href="#ic-stats"/></svg><span>สถิติ</span></button>
+    <button class="me" data-go="profile" aria-label="โปรไฟล์"><svg><use href="#ic-user"/></svg><span>โปรไฟล์</span></button>
+  </nav>
+
+  <div class="modal" id="detailModal" hidden>
+    <div class="modal-backdrop" id="closeDetail"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+      <button type="button" class="modal-x" id="xDetail" aria-label="ปิด">×</button>
+      <img id="dPhoto" alt="รูปหลุม">
+      <h3 id="dTitle">รายละเอียดหลุม</h3>
+      <div id="dBody" class="modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" class="go" id="dMapBtn">ดูบนแผนที่</button>
+        <button type="button" class="ghost" id="dNavBtn">นำทางไปที่นี่</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -362,14 +233,23 @@ setTimeout(function(){
 // ปุ่มรูปตา: สลับแสดง/ซ่อนรหัสผ่าน
 (function(){
   var box=document.getElementById('pwBox'),pw=document.getElementById('pw'),eye=document.getElementById('eye');
-  eye.addEventListener('click',function(){
-    var show=pw.type==='password';
-    pw.type=show?'text':'password';
-    box.classList.toggle('show',show);
-    eye.setAttribute('aria-pressed',show);
-    eye.setAttribute('aria-label',show?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');
-    pw.focus();
-  });
+  if(box&&pw&&eye){
+    eye.addEventListener('click',function(){
+      var show=pw.type==='password';
+      pw.type=show?'text':'password';
+      box.classList.toggle('show',show);
+      eye.setAttribute('aria-pressed',show);
+      eye.setAttribute('aria-label',show?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');
+      pw.focus();
+    });
+  }
+  var pName=document.getElementById('pName'),av=document.querySelector('#s-profile .av');
+  if(pName&&av){
+    new MutationObserver(function(){
+      var t=(pName.textContent||'').trim();
+      av.textContent=t?t[0].toUpperCase():'☺';
+    }).observe(pName,{childList:true,characterData:true,subtree:true});
+  }
 })();
 </script>
 </body>
